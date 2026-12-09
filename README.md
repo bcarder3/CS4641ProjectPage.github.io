@@ -1,4 +1,17 @@
-# CS4641 Midterm Checkpoint
+# CS4641 Final Report
+
+## Repository Structure
+
+- `/README.md`: This file. Contains the midterm report and a description of the repository's files.
+- `/main.ipynb`: Main project notebook. Downloads the Spotify Tracks dataset from Kaggle, runs exploratory data analysis, groups the 114 genre tags into 8 genre families, removes duplicate and multi-family tracks, and builds the 80/20 stratified train/test split. Trains and evaluates Logistic Regression (baseline) and XGBoost, and produces the confusion matrices, model comparison chart, and feature importance plot.
+- `/GanttChart-1.xlsx`: Gantt chart of each member's planned responsibilities for the full project.
+- `/experiments.py`: Artist-grouped split experiment and K-Means clustering.
+- `/extra_checks.py`: XGBoost tuning, Random Forest comparison, training times, selection bias, genre feature profiles, and the all-tag comparison.
+
+To run: download `dataset.csv` from the Kaggle link below, install pandas, numpy, scikit-learn and xgboost, then run `python experiments.py dataset.csv` and `python extra_checks.py dataset.csv`.
+
+---
+
 
 ## 1. Introduction and Background
 
@@ -42,32 +55,52 @@ We selected 12 numerical audio features, such as danceability, energy, loudness,
 
 Our solution predicts a song’s genre family from 12 Spotify audio features, using the preprocessed data described above (25,791 tracks, 8 families, an 80/20 stratified split). We implemented two supervised models on the same split and features, so they can be compared directly.
 
-### Logistic Regression and XGBoost
-We used scikit-learn’s LogisticRegression in a pipeline with StandardScaler, so features on different scales don’t dominate training. We chose it because it is fast and simple, and it gives a baseline that other models must beat. We used XGBClassifier with 200 trees and max depth 5 on the unscaled features. We chose it because genre likely depends on non-linear combinations of features, which boosted trees capture well. Prior work also found tree-based models strongest [1].
+### Logistic Regression, XGBoost, RandomForrest and Kmeans
+We used scikit-learn’s LogisticRegression in a pipeline with StandardScaler, so features on different scales don’t dominate training. We chose it because it is fast and simple, and it gives a baseline that other models must beat. We used XGBClassifier with 200 trees and max depth 5 on the unscaled features. We chose it because genre likely depends on non-linear combinations of features, which boosted trees capture well. Prior work also found tree-based models strongest [1]. We also used scikit-learn’s RandomForestClassifier with 300 trees on the unscaled features. We chose it as a second tree-based model, to check whether XGBoost’s results come from boosting specifically or from tree-based models in general. Finally, we used scikit-learn’s KMeans on the standardized features, trying k = 2 to 12 with 10 initializations per k. We chose it because it is unsupervised: it tests whether songs naturally cluster like genres, using the genre labels only to score the clusters afterward.
 
 ## 4. Results 
 
 ## Images
-<img src="images/im1.png" alt="Number of tracks by genre family" width="700" />
+<img width="984" height="584" alt="image" src="https://github.com/user-attachments/assets/0607cecc-28fb-47af-825a-6e5d0be3f660" />
 
 *Figure 1: Number of tracks in each genre family after cleaning (25,791 total). The classes are imbalanced: Electronic has 5,996 tracks while Jazz has only 969. This is why we report macro-F1 alongside accuracy.*
 
-<img src="images/im2.png" alt="Logistic Regression confusion matrix" width="700" />
+<img width="881" height="784" alt="image" src="https://github.com/user-attachments/assets/4d2bd551-1437-4f1a-ac29-6976acb79038" />
 
 *Figure 2: Logistic Regression confusion matrix, normalized by true genre (each row sums to 1). The diagonal is strong for Classical, Electronic, and Metal, but Pop is almost never predicted correctly (5% recall), and 52% of Hip-Hop tracks are misclassified as Electronic.*
 
-<img src="images/im3.png" alt="Test-set accuracy and macro-F1 for both models" width="700" />
+<img width="884" height="484" alt="image" src="https://github.com/user-attachments/assets/1b1fda76-50af-4d29-a370-40fc615660b5" />
 
 *Figure 3: Test-set accuracy and macro-F1 for both models on the same 5,159 tracks. XGBoost beats Logistic Regression by 12.6 points of accuracy (0.682 vs. 0.556) and 20 points of macro-F1 (0.660 vs. 0.458), showing that non-linear feature interactions matter for predicting genre.*
 
-## Quantitiative Metrics: 
+## Quantitative Metrics
 
-All scores are on the held-out test set of 5,159 tracks across 8 genre families.
+All scores are on 8 genre families. Random-split scores use the held-out test set of 5,159 tracks; unseen-artist scores use 5-fold artist-grouped cross-validation.
 
-| Model | Accuracy | Macro-F1 | Training Time |
+### Random split
+
+| Model | Accuracy | Macro-F1 |
+|---|---|---|
+| Logistic Regression | 0.556 | 0.458 |
+| XGBoost | 0.684 | **0.662** |
+| Random Forest | **0.710** | TBD |
+
+### Unseen artists (artist-grouped)
+
+| Model | Accuracy | Macro-F1 | Fit Time |
 |---|---|---|---|
-| Logistic Regression | 0.556 | 0.458 | n/a |
-| **XGBoost** | **0.682** | **0.660** | 2.94 s |
+| Logistic Regression | 0.543 | 0.433 | 0.13 s |
+| XGBoost | 0.607 | 0.526 | 3.21 s |
+| XGBoost (tuned) | **0.609** | **0.531** | not timed |
+| Random Forest | 0.607 | 0.510 | 3.49 s |
+
+### K-Means (k = 8, unsupervised)
+
+| Metric | Value |
+|---|---|
+| Adjusted Rand Index (ARI) | 0.152 |
+| Normalized Mutual Information (NMI) | ~0.24 |
+| Silhouette | ~0.14 |
 
 ## Analysis of Models:
 
@@ -77,15 +110,24 @@ Logistic regression reached 55.6% accuracy and 0.458 macro-F1. It does well on C
 
 XGBoost
 
-XGBoost reached 68.2% accuracy and 0.660 macro-F1, which is 12.6 points of accuracy better than the baseline. It helps most on Jazz (F1 0.21 to 0.72) and Hip-Hop (0.30 to 0.57), because trees capture non-linear feature interactions. Pop (F1 0.38) and Rock (0.53) remain hardest, since they share sounds with other families. acousticness is the most important feature (about 22%). We have not tuned it yet, and our split is not grouped by artist, so scores may be slightly optimistic.
+XGBoost reached 68.4% accuracy and 0.662 macro-F1 on the random split, 12.8 points of accuracy and 20.4 points of macro-F1 above the baseline. It helps most on Jazz (F1 0.21 to 0.72) and Hip-Hop (0.30 to 0.57), because trees capture non-linear feature interactions. Pop (32% of tracks correctly classified, mostly confused with Rock at 29% and Electronic at 15%) and Rock (56%) remain hardest, since they share sounds with other families. acousticness is the most important feature (about 0.20), followed by danceability and instrumentalness. The random split overstates performance; see the artist-grouped evaluation below.
 
-## Next Steps:
+Artist-grouped evaluation
 
-Add K-Means clustering to see if songs naturally group into genre-like clusters.
-Tune XGBoost and compare it with a random forest.
-Improve Pop, Jazz, and Hip-Hop, the families the models get wrong most often.
-Split by artist to check that our scores aren’t inflated.
-Add more genres beyond our current 8 families.
+In the random split, 90.9% of test tracks had an artist that also appeared in training, so a model can partly recognize artists rather than genres. We re-evaluated with 5-fold stratified group splits by each track's first-listed artist, which brings overlap to 0%. XGBoost fell from 0.684 to 0.607 accuracy (macro-F1 0.662 to 0.526), a 7.7-point drop, while Logistic Regression barely moved (0.556 to 0.543; macro-F1 0.458 to 0.433). The more flexible model benefits more from artist-specific patterns. XGBoost still beats the baseline on unseen artists, by 6.4 points of accuracy and 9.3 points of macro-F1, but the margin is about half what the random split suggested.
+
+Tuning and Random Forest
+
+We tuned XGBoost with a nested, artist-grouped search over 12 settings. Accuracy improved by only 0.002 (0.609 vs 0.607; macro-F1 0.531 vs 0.526), so the midterm configuration was already near its ceiling and the limit is the features and genre overlap, not hyperparameters. Random Forest (300 trees) scored higher on the random split (0.710) but tied XGBoost on unseen artists (0.607 accuracy, 0.510 macro-F1), a 10.3-point drop that again points to memorization of artist-specific patterns. Fit times were 0.13 s for Logistic Regression, 3.21 s for XGBoost, and 3.49 s for Random Forest, so the tree models cost about 25 times more than the baseline for a gain of about 6 points of accuracy.
+
+K-Means 
+
+We ran K-Means on the same 12 standardized features for k = 2 to 12, using genre labels only for scoring. Agreement with genre is weak: at k = 8 the adjusted Rand index is 0.152 and NMI is about 0.24, and silhouette stays low (about 0.12 to 0.20) across all k. The exceptions are a few clean clusters: one is 91% Classical and another is 55% Metal. Most genres overlap in audio-feature space, which matches the confusion between Pop, Rock, and Electronic in the supervised results.
+
+
+Model Comparision
+
+On the random split, Random Forest scores highest (0.710), followed by XGBoost (0.684) and Logistic Regression (0.556). On unseen artists the ranking changes: XGBoost and Random Forest tie on accuracy (0.607), both about 6 points above the baseline, but XGBoost leads on macro-F1 (0.526 vs. 0.510), and tuning adds only 0.002. Because the ranking shifts between splits, the artist-grouped results are more trustworthy, and on them XGBoost is the best overall choice at a similar training cost. Logistic Regression is the fastest and most stable but the least accurate. K-Means is unsupervised, so it isn't directly comparable, but its weak agreement with the labels (ARI 0.152) suggests genres overlap in this feature space.
 
 
 ## 5. Gantt Chart
