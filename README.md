@@ -2,7 +2,7 @@
 
 ## Repository Structure
 
-- `/README.md`: This file. Contains the midterm report and a description of the repository's files.
+- `/README.md`: This file. Contains the final report and a description of the repository's files.
 - `/main.ipynb`: Main project notebook. Downloads the Spotify Tracks dataset from Kaggle, runs exploratory data analysis, groups the 114 genre tags into 8 genre families, removes duplicate and multi-family tracks, and builds the 80/20 stratified train/test split. Trains and evaluates Logistic Regression (baseline) and XGBoost, and produces the confusion matrices, model comparison chart, and feature importance plot.
 - `/GanttChart-1.xlsx`: Gantt chart of each member's planned responsibilities for the full project.
 - `/experiments.py`: Artist-grouped split experiment and K-Means clustering.
@@ -129,6 +129,9 @@ Model Comparision
 
 On the random split, Random Forest scores highest (0.710), followed by XGBoost (0.684) and Logistic Regression (0.556). On unseen artists the ranking changes: XGBoost and Random Forest tie on accuracy (0.607), both about 6 points above the baseline, but XGBoost leads on macro-F1 (0.526 vs. 0.510), and tuning adds only 0.002. Because the ranking shifts between splits, the artist-grouped results are more trustworthy, and on them XGBoost is the best overall choice at a similar training cost. Logistic Regression is the fastest and most stable but the least accurate. K-Means is unsupervised, so it isn't directly comparable, but its weak agreement with the labels (ARI 0.152) suggests genres overlap in this feature space.
 
+### Limitations and Next Steps
+
+XGBoost did achieve the strongest overall performance on unseen artists however, the results suggest that Spotify's audio features may not be sufficient to distinguish between overlapping genres by themselves. Next steps could incorporate additional features derived from lyrics, spectrograms, or audio embeddings. Additionally, a multi-label classification approach could account for songs belonging to multiple genre families rather than excluding them during preprocessing. Further evaluation on unseen artists and more balanced genre distributions could improve the generalizability of the models.
 
 ## 5. Gantt Chart
 
