@@ -62,15 +62,15 @@ We used scikit-learn’s LogisticRegression in a pipeline with StandardScaler, s
 
 ### Results Visualizations
 
-<img width="984" height="584" alt="image" src="https://github.com/user-attachments/assets/0607cecc-28fb-47af-825a-6e5d0be3f660" />
+![Genre Distribution](./images/im1.png)
 
 *Figure 1: Number of tracks in each genre family after cleaning (25,791 total). The classes are imbalanced: Electronic has 5,996 tracks while Jazz has only 969. This is why we report macro-F1 alongside accuracy.*
 
-<img width="881" height="784" alt="image" src="https://github.com/user-attachments/assets/4d2bd551-1437-4f1a-ac29-6976acb79038" />
+![Logistic Regression Confusion Matrix](./images/im2.png)
 
 *Figure 2: Logistic Regression confusion matrix, normalized by true genre (each row sums to 1). The diagonal is strong for Classical, Electronic, and Metal, but Pop is almost never predicted correctly (5% recall), and 52% of Hip-Hop tracks are misclassified as Electronic.*
 
-<img width="884" height="484" alt="image" src="https://github.com/user-attachments/assets/1b1fda76-50af-4d29-a370-40fc615660b5" />
+![Model Performance Comparison](./images/im3.png)
 
 *Figure 3: Earlier comparison of Logistic Regression and XGBoost on the random split. The figure predates the final reported metrics; see the quantitative results below for the updated comparison including Random Forest.*
 
