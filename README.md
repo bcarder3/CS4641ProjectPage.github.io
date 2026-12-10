@@ -62,7 +62,7 @@ We used scikit-learn’s LogisticRegression in a pipeline with StandardScaler, s
 
 ### Results Visualizations
 
-![Genre Distribution](./images/im1.png)
+![Genre Distribution]({{ '/images/im1.png' | relative_url }})
 
 *Figure 1: Number of tracks in each genre family after cleaning (25,791 total). The classes are imbalanced: Electronic has 5,996 tracks while Jazz has only 969. This is why we report macro-F1 alongside accuracy.*
 
