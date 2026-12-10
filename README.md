@@ -83,7 +83,7 @@ All scores are on 8 genre families. Random-split scores use the held-out test se
 |---|---|---|
 | Logistic Regression | 0.556 | 0.458 |
 | XGBoost | 0.684 | **0.662** |
-| Random Forest | **0.710** | TBD |
+| Random Forest | **0.710** | **0.694** |
 
 ### Unseen artists (artist-grouped)
 
